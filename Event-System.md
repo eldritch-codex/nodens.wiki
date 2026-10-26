@@ -20,10 +20,10 @@ Both mailboxes carry the same kind of thing: a small struct with data and a name
 struct PlanetaryScanResultEvent
 {
     static constexpr std::string_view Name = "PlanetaryScanResult";
-    int   Id{};
-    float Distance{};
-    float AtmosphereDensity{};
-    float CalculationTime{};
+    int   m_ID{};
+    float m_Distance{};
+    float m_AtmosphereDensity{};
+    float m_CalculationTime{};
 };
 
 static_assert(Nodens::Event<PlanetaryScanResultEvent>);
@@ -155,7 +155,7 @@ struct std::formatter<PlanetaryScanResultEvent> : std::formatter<std::string_vie
     {
         return std::format_to(ctx.out(),
                               "PlanetaryScanResult(id={}, distance={:.2f} ly, density={:.3f})",
-                              e.Id, e.Distance, e.AtmosphereDensity);
+                              e.m_ID, e.m_Distance, e.m_AtmosphereDensity);
     }
 };
 ```
