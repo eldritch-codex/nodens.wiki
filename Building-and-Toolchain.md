@@ -48,7 +48,7 @@ The project currently requires:
 | Operating system | Linux for the supported and validated workflow |
 | CMake | 3.30 or newer, as required by the top-level `CMakeLists.txt` |
 | Language | C++23 with standard library module support (`import std;`) |
-| Compiler | **Clang.** The development image provides it and makes it the default; GCC cannot build Nodens |
+| Compiler | **Clang.** The development image provides it and makes it the default, and CI builds with it. GCC 16 also builds Nodens but is not tested |
 | Build generator | Ninja, for C++ module dependency scanning |
 | Doxygen | Optional; only for the `nodens-docs` target (in the image) |
 
