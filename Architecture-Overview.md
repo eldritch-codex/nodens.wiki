@@ -91,7 +91,7 @@ You choose the API per application with `FApplicationSpecification::GraphicsAPI`
 | `OpenGL` | GLFW window with an OpenGL context | `OpenGLContext` | `OpenGLImGuiRenderer` |
 | `NoAPI` | GLFW window with no client API | none | none, so `EnableGUI = true` is a fatal error at startup |
 
-The backends are also chosen at **build time** with `ND_ENABLE_OPENGL` and `ND_ENABLE_VULKAN`, both on by default. Selecting a backend that was not compiled in is a fatal error at startup ("Nodens was built without Vulkan support!"). [[Building and Toolchain]] explains how Vulkan can drop out silently.
+The backends are also chosen at **build time** with `ND_ENABLE_OPENGL` and `ND_ENABLE_VULKAN`, both on by default. Selecting a backend that was not compiled in is a fatal error at startup ("Nodens was built without Vulkan support!"). [[Building and Toolchain]] explains what happens when the Vulkan SDK is missing at configure time.
 
 **The Vulkan context is shared.** `VulkanContext` owns the instance, surface, device, queues, swapchain, command buffers and frame synchronization. Consumers borrow these handles and never destroy them. The ImGui renderer is one consumer; an external renderer can be another, and because the frame is opened before the layers run, they all append to the same command buffer.
 

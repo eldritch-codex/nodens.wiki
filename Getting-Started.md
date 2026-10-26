@@ -20,7 +20,7 @@ Go from nothing to a running Nodens window by starting from the application temp
 
 Install Docker and an editor with Dev Container support: [Zed](https://zed.dev/), or [Visual Studio Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
-Everything else comes in one published image, `ghcr.io/eldritch-codex/arch-dev:main`: the C++ toolchain, GLFW, X11 and Wayland support, OpenGL and Vulkan tools and shader tooling. The template and the Nodens repository each ship two Dev Container configurations, `nvidia` and `dri` (Intel and AMD); your editor asks which to open. NVIDIA hosts need the NVIDIA Container Toolkit first. See [[Building and Toolchain]] for both.
+Everything else comes in one published image, `ghcr.io/eldritch-codex/arch-dev:main`: the C++ toolchain, the X11 and Wayland development files that GLFW builds against, OpenGL and Vulkan tools and shader tooling. The template and the Nodens repository each ship two Dev Container configurations, `nvidia` and `dri` (Intel and AMD); your editor asks which to open. NVIDIA hosts need the NVIDIA Container Toolkit first. See [[Building and Toolchain]] for both.
 
 ## Start from the template
 
@@ -28,7 +28,7 @@ On the [Nodens Application Template](https://github.com/eldritch-codex/template-
 
 ## Build and run
 
-The devcontainer's default compiler is Clang, which Nodens requires. Configure, build and run:
+The devcontainer's default compiler is Clang, the one Nodens is built and tested with. Configure, build and run:
 
 ```shell
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug

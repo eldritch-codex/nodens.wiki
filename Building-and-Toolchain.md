@@ -3,7 +3,7 @@
 Everything about building Nodens: the toolchain it needs, the options it has and what to do when a build fails. For the shortest path to a running window, see [[Getting Started]].
 
 > [!NOTE]
-> **Mental model.** Three things have to line up. Nodens is a C++23 *modules* project, so CMake must drive Ninja. `import std;` needs a recent Clang. The devcontainer image already holds both tools and makes Clang and Ninja the defaults, so inside it a plain `cmake` configure just works.
+> **Mental model.** Three things have to line up. Nodens is a C++23 *modules* project, so CMake must drive Ninja. `import std;` needs a recent compiler: the image provides Clang. The devcontainer image already holds both tools and makes Clang and Ninja the defaults, so inside it a plain `cmake` configure just works.
 >
 > The page runs from doing to understanding:
 >
@@ -71,8 +71,8 @@ The project defines the following build types and options:
 | `CMAKE_BUILD_TYPE=Profiling` | Depends on the generator | Enables `ND_RELEASE` and Tracy instrumentation. See [[Profiling with Tracy]]. |
 | `ND_ENABLE_OPENGL` | `ON` | Builds the OpenGL backend. |
 | `ND_ENABLE_VULKAN` | `ON` | Builds the Vulkan backend when Vulkan is available. |
-| `ND_BUILD_EXAMPLES` | `ON` when Nodens is top-level; `OFF` when consumed | Controls whether the example applications are added. |
-| `ND_BUILD_TRACY_PROFILER` | `OFF` | Builds the Tracy Profiler GUI from the vendored Tracy source as the `tracy-profiler` target. |
+| `ND_BUILD_EXAMPLES` | `ON` when Nodens is top-level; `OFF` when consumed through `FetchContent` or `add_subdirectory` | Controls whether the example applications are added. |
+| `ND_BUILD_TRACY_PROFILER` | `OFF` | Builds the Tracy Profiler GUI from the fetched Tracy source as the `tracy-profiler` target. |
 
 For a Release build:
 
@@ -97,13 +97,11 @@ and an OpenGL-only one swaps the two options. Two things to know:
 - **A missing Vulkan SDK is a configure warning.** If CMake cannot find Vulkan it prints a warning and builds without the backend, giving an OpenGL-only build.
 - **The default then fails at startup.** An application whose `GraphicsAPI` is the default Vulkan, built into a framework without Vulkan, exits at startup with `Nodens was built without Vulkan support!`. Likewise a framework without OpenGL exits with `Nodens was built without OpenGL support!` if you select OpenGL.
 
-Source code sees the result as the compile definitions `ND_HAS_VULKAN` and `ND_HAS_OPENGL`, which are defined only when the backend was actually built. To check a build, search the compile database: `grep -c -- '-DND_HAS_VULKAN' build/compile_commands.json` is zero for a build without Vulkan. CI makes exactly this check.
+Nodens' own sources see the result as the compile definitions `ND_HAS_VULKAN` and `ND_HAS_OPENGL`, which are defined only when the backend was actually built. They are private to the `Nodens` target, so your application does not see them. To check a build, search the compile database: `grep -c -- '-DND_HAS_VULKAN' build/compile_commands.json` is zero for a build without Vulkan. CI makes exactly this check.
 
 ### Profiling build
 
 `Profiling` mirrors Release and adds what the profiler needs; Tracy is compiled in for it only. The commands, including building the profiler GUI, are in [[Profiling with Tracy]].
-
-When Nodens is consumed through `FetchContent` or `add_subdirectory`, `PROJECT_IS_TOP_LEVEL` is false and the examples default to off. This prevents a consuming application from unexpectedly building Nodens' examples.
 
 ## C++ Modules and CMake
 
@@ -249,7 +247,7 @@ Generated documentation is written under `build/docs/` according to `Doxyfile.in
 
 ### CMake cannot find a compatible compiler or standard library
 
-Use the devcontainer first. If building natively, verify that Clang supports the C++23 module features enabled by the project and that CMake is at least version 3.30.
+Use the devcontainer first. If building natively, verify that your compiler supports the C++23 module features enabled by the project and that CMake is at least version 3.30.
 
 ### The application exits with "Nodens was built without Vulkan support!"
 
