@@ -114,7 +114,7 @@ Two more rules:
 
 - **Size.** `hardware_concurrency() - 1` workers, so one core stays free for the main thread (one worker if the machine reports a single hardware thread). They are named `Worker 0`, `Worker 1`, and so on, which shows as separate tracks in Tracy.
 - **Why a pool.** Starting a thread costs far more than running a short task, and unbounded threads would fight the main thread for cores.
-- **Shutdown.** When the `Application` is destroyed, each worker finishes the task it is running and exits. Tasks still waiting in the queue are discarded, and `get()` on the future of a discarded task throws `std::future_error` (`broken_promise`).
+- **Shutdown.** When the `Application` is destroyed, each worker finishes the task it is running and exits. Do not rely on a task that is still queued: it may start just as shutdown begins, or it is discarded, and `get()` on the future of a discarded task throws `std::future_error` (`broken_promise`).
 - **Not provided in 0.1.0.** There are no job priorities, no cancelling a queued job and no dependencies between jobs. Build those on top of futures if you need them.
 - **Profiling.** With the `Profiling` build, the queue length is plotted as "Job Queue Size", the queue mutex shows contention, and each task is a zone. Add your own with `ZoneScopedN("My Job")`. See [[Profiling with Tracy]].
 
