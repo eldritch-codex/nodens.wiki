@@ -247,10 +247,6 @@ Generated documentation is written under `build/docs/` according to `Doxyfile.in
 
 ## Troubleshooting
 
-### The build fails in `InputEvents.cppm` with "constexpr static data member 'Name' must have an initializer"
-
-That is GCC. It happens only outside the development image, or in a build directory configured before the image defaulted to Clang. Set `CC=clang CXX=clang++`, delete the build directory and configure again.
-
 ### CMake cannot find a compatible compiler or standard library
 
 Use the devcontainer first. If building natively, verify that Clang supports the C++23 module features enabled by the project and that CMake is at least version 3.30.
@@ -272,14 +268,6 @@ cmake --build build
 ### Configuration cannot download dependencies
 
 The first configuration requires network access because dependencies may be fetched from their upstream repositories. Check network access from inside the devcontainer and inspect the CMake error for the dependency that failed to populate.
-
-### The application unexpectedly builds Nodens examples
-
-When Nodens is consumed as a subproject, examples default to off. If they are enabled explicitly, configure with:
-
-```shell
-cmake -S . -B build -DND_BUILD_EXAMPLES=OFF
-```
 
 ### The documentation target does not exist
 
