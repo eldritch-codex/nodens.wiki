@@ -128,7 +128,7 @@ Dependency declarations are centralized in [`cmake/NodensDependencies.cmake`](ht
 | GLFW | `3.4` |
 | Tracy | `v0.14.1` |
 | ImGui | `v1.92.9b-docking` |
-| ImPlot | `v1.0` |
+| ImPlot | `v1.1` |
 | ImPlot3D | `v0.4` |
 
 CMake may download and build these dependencies during configuration. ImGui, ImPlot, and ImPlot3D are built from source by the project's CMake files because they do not provide the packaging model used by Nodens.
