@@ -3,13 +3,13 @@
 Nodens is a C++23 framework for interactive desktop applications. This wiki documents **Nodens 0.1.1**, the current release ([release notes](https://github.com/eldritch-codex/nodens/releases/tag/v0.1.1), [changelog](https://github.com/eldritch-codex/nodens/blob/main/CHANGELOG.md)). Nodens is experimental: while the major version is 0, a release that changes the API bumps the minor version. Linux is the only supported platform.
 
 > [!NOTE]
-> **Mental model.** An `Application` is a stage manager. It owns the window, the job system and the event bus, and it runs the show one frame at a time. Your code is a set of **layers** that it calls in order: each frame, every layer updates, draws its UI and gets a chance to react to input. You write the layers; Nodens runs the loop.
+> **Mental model.** An `Application` is a stage manager. It owns the window, the task system and the event bus, and it runs the show one frame at a time. Your code is a set of **layers** that it calls in order: each frame, every layer updates, draws its UI and gets a chance to react to input. You write the layers; Nodens runs the loop.
 >
 > The wiki follows that picture, in the order you will need it:
 >
 > 1. **Run something.** [[Getting Started]] builds the template.
 > 2. **See the whole.** [[Architecture Overview]] shows what the application owns and what one frame does.
-> 3. **Meet the parts.** [[Layer System]] (your code), [[Event System]] (messages) and [[Concurrency and JobSystem]] (background work).
+> 3. **Meet the parts.** [[Layer System]] (your code), [[Event System]] (messages) and [[Concurrency and TaskSystem]] (background work).
 > 4. **Write your own.** [[Creating a Custom Layer]], then [[Using ImGui and ImPlot]] for the UI.
 > 5. **Build and measure.** [[Building and Toolchain]] and [[Profiling with Tracy]].
 > 6. **Read working code.** [[Examples Guide]].

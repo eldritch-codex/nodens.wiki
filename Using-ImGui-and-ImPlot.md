@@ -16,7 +16,7 @@ Draw your user interface and plots from a layer, with [Dear ImGui](https://githu
 
 ## What Nodens sets up
 
-When `FApplicationSpecification::EnableGUI` is true, `Application` creates an `ImGuiLayer` with a renderer for your graphics API and pushes it as an overlay. You never create it yourself. If `EnableGUI` is false there is no ImGui layer and `OnImGuiRender` is never called.
+When `FApplicationConfig::EnableGUI` is true, `Application` creates an `ImGuiLayer` with a renderer for your graphics API and pushes it as an overlay. You never create it yourself. If `EnableGUI` is false there is no ImGui layer and `OnImGuiRender` is never called.
 
 On attach, the `ImGuiLayer` creates the ImGui, ImPlot and ImPlot3D contexts, enables keyboard navigation and docking, applies the theme, and initializes the renderer for the chosen API. Multi-viewport is enabled only with the OpenGL backend; the default Vulkan backend runs ImGui in the main window.
 
@@ -48,18 +48,18 @@ Every layer's `OnImGuiRender` runs once per frame in stack order, so each layer 
 
 ## Themes
 
-`FApplicationSpecification::DefaultTheme` selects the look at startup:
+`FApplicationConfig::Theme` selects the look at startup:
 
-| `EDefaultTheme` | Result |
+| `ETheme` | Result |
 |---|---|
 | `Dark` (default) | The Nodens dark theme: teal accents and layered elevation |
 | `Light` | The Nodens light theme: deep teal accents and subtle contrast |
 | `None` | No Nodens styling; ImGui's own dark colors |
 
 ```cpp
-static inline const Nodens::FApplicationSpecification appSpecifications = {
+static inline const Nodens::FApplicationConfig appConfig = {
     .Name = "My Nodens Application",
-    .DefaultTheme = Nodens::EDefaultTheme::Light,
+    .Theme = Nodens::ETheme::Light,
 };
 ```
 
@@ -96,7 +96,7 @@ ImGui::End();
 
 - `ImVec2(-1, -1)` fills the available space; `SetupAxes` names the axes, and `ImPlotAxisFlags_AutoFit` makes them follow the data.
 - Other plot types take the same kind of arrays: `PlotScatter` and `PlotBars` (both used by PlanetaryScan).
-- **Real-time data:** keep the arrays in your layer, update them in `OnUpdate`, plot them in `OnImGuiRender`. If a job fills them on another thread, guard them with a mutex, as PlanetaryScan does.
+- **Real-time data:** keep the arrays in your layer, update them in `OnUpdate`, plot them in `OnImGuiRender`. If a task fills them on another thread, guard them with a mutex, as PlanetaryScan does.
 
 ## 3D plots (ImPlot3D)
 
@@ -126,8 +126,8 @@ By default the `ImGuiLayer` consumes mouse and keyboard events while ImGui wants
 
 ## Tips
 
-- **Keep `OnImGuiRender` cheap.** Compute in `OnUpdate` or in a job ([[Concurrency and JobSystem]]) and only display the result here.
-- **ImGui belongs to the main thread.** Never call `ImGui::` or `ImPlot::` from a job.
+- **Keep `OnImGuiRender` cheap.** Compute in `OnUpdate` or in a task ([[Concurrency and TaskSystem]]) and only display the result here.
+- **ImGui belongs to the main thread.** Never call `ImGui::` or `ImPlot::` from a task.
 - **Window layouts persist** in `imgui.ini` in the working directory, because Nodens keeps ImGui's default. Delete the file to reset; the template and the Nodens repository already ignore `*imgui.ini`.
 - **Fonts and DPI.** Nodens loads no custom fonts and applies no DPI scaling. To load fonts, use `ImGui::GetIO().Fonts` in a layer's `OnAttach`.
 - **Docking.** A full-viewport dockspace is always present, so you can dock windows by dragging their title bars.

@@ -21,11 +21,11 @@ How Nodens fits together, from the object that owns everything down to the platf
 flowchart TD
   App[Application] --> Win[IWindow]
   App --> LS[LayerStack]
-  App --> JS[JobSystem]
+  App --> TS[TaskSystem]
   App --> EB[EventBus]
   LS --> L[Your layers]
   LS --> IG[ImGuiLayer overlay]
-  Win --> GC[IGraphicsContext]
+  Win --> GB[IGraphicsBackend]
 ```
 
 The `LayerStack` owns every layer and deletes it when the application ends. When `EnableGUI` is true, `Application` itself creates the `ImGuiLayer` and pushes it as an overlay.
@@ -37,12 +37,12 @@ You write a single `import nodens;`. That umbrella module re-exports everything 
 | Core | `Nodens.Application`, `Nodens.Log`, `Nodens.TimeStep` | Lifecycle, logging, frame delta time |
 | Layers | `Nodens.Layer`, `Nodens.LayerStack` | `ILayer` and the ordered stack that holds layers |
 | Events | `Nodens.Event`, `Nodens.EventBus`, `Nodens.InputEvents` | Plain-data events, the bus, window and input events |
-| Concurrency | `Nodens.JobSystem` | Thread pool with `std::future` results |
+| Concurrency | `Nodens.TaskSystem` | Thread pool with `std::future` results |
 | Input | `Nodens.Input`, `Nodens.KeyCodes`, `Nodens.MouseButtonCodes` | Polling keyboard and mouse state |
 | ImGui | `Nodens.ImGuiLayer`, `Nodens.ImGuiRenderer`, `Nodens.DefaultTheme` | ImGui lifecycle, renderer abstraction, themes |
-| Rendering | `Nodens.Window`, `Nodens.GraphicsContext` | `IWindow`, `IGraphicsContext`, `EGraphicsAPI` |
+| Rendering | `Nodens.Window`, `Nodens.GraphicsBackend` | `IWindow`, `IGraphicsBackend`, `EGraphicsAPI` |
 
-The platform classes (`GlfwWindow`, `OpenGLContext`, `VulkanContext` and the two ImGui renderers) are not in the umbrella module. Application code never names them.
+The platform classes (`GlfwWindow`, `OpenGLBackend`, `VulkanBackend` and the two ImGui renderers) are not in the umbrella module. Application code never names them.
 
 ## The frame
 
@@ -70,36 +70,36 @@ Nodens has two independent ways to send a message, and the choice depends on whe
 | Thread | What runs there |
 |---|---|
 | **Main thread** | The window, GLFW polling, rendering, ImGui, layer callbacks, input dispatch and `EventBus::Flush` |
-| **Worker threads** | `JobSystem` tasks. The pool has `hardware_concurrency - 1` workers, named `Worker 0`, `Worker 1`, and so on in Tracy |
+| **Worker threads** | `TaskSystem` tasks. The pool has `hardware_concurrency - 1` workers, named `Worker 0`, `Worker 1`, and so on in Tracy |
 
-- `JobSystem::Submit` and `EventBus::QueueEvent` are safe from any thread. The PlanetaryScan example does both: the layer submits a job, and the job queues a result event from the worker.
+- `TaskSystem::Submit` and `EventBus::QueueEvent` are safe from any thread. The PlanetaryScan example does both: the layer submits a task, and the task queues a result event from the worker.
 - Window, rendering, ImGui and layer-stack calls belong to the main thread.
-- A worker reports back through a queued event or a `std::future` the main thread polls. [[Concurrency and JobSystem]] has the reasoning.
+- A worker reports back through a queued event or a `std::future` the main thread polls. [[Concurrency and TaskSystem]] has the reasoning.
 
 ## The platform
 
 Two small interfaces separate the framework from the platform:
 
-- **`IWindow`** creates and polls the window, reports its size, and exposes the native handle and the graphics context. `IWindow::Create(props)` returns the concrete window, currently `GlfwWindow`.
-- **`IGraphicsContext`** has `Init()` and `Present()`. Each backend implements it.
+- **`IWindow`** creates and polls the window, reports its size, and exposes the native handle and the graphics backend. `IWindow::Create(config)` returns the concrete window, currently `GlfwWindow`.
+- **`IGraphicsBackend`** has `Init()` and `Present()`. Each backend implements it.
 
-You choose the API per application with `FApplicationSpecification::GraphicsAPI`:
+You choose the API per application with `FApplicationConfig::GraphicsAPI`:
 
-| `EGraphicsAPI` | Window | Context | ImGui renderer |
+| `EGraphicsAPI` | Window | Backend | ImGui renderer |
 |---|---|---|---|
-| `Vulkan` (default) | GLFW window with no client API | `VulkanContext` | `VulkanImGuiRenderer` |
-| `OpenGL` | GLFW window with an OpenGL context | `OpenGLContext` | `OpenGLImGuiRenderer` |
+| `Vulkan` (default) | GLFW window with no client API | `VulkanBackend` | `VulkanImGuiRenderer` |
+| `OpenGL` | GLFW window with an OpenGL context | `OpenGLBackend` | `OpenGLImGuiRenderer` |
 | `NoAPI` | GLFW window with no client API | none | none, so `EnableGUI = true` is a fatal error at startup |
 
 The backends are also chosen at **build time** with `ND_ENABLE_OPENGL` and `ND_ENABLE_VULKAN`, both on by default. Selecting a backend that was not compiled in is a fatal error at startup ("Nodens was built without Vulkan support!"). [[Building and Toolchain]] explains what happens when the Vulkan SDK is missing at configure time.
 
-**The Vulkan context is shared.** `VulkanContext` owns the instance, surface, device, queues, swapchain, command buffers and frame synchronization. Consumers borrow these handles and never destroy them. The ImGui renderer is one consumer; an external renderer can be another, and because the frame is opened before the layers run, they all append to the same command buffer.
+**The Vulkan backend is shared.** `VulkanBackend` owns the instance, surface, device, queues, swapchain, command buffers and frame synchronization. Consumers borrow these handles and never destroy them. The ImGui renderer is one consumer; an external renderer can be another, and because the frame is opened before the layers run, they all append to the same command buffer.
 
-**Adding a backend** touches four places: implement `IGraphicsContext`, implement `ImGuiRenderer`, add an `EGraphicsAPI` value and teach `GlfwWindow` to create its window and context, and teach `Application` to pick the matching ImGui renderer.
+**Adding a backend** touches four places: implement `IGraphicsBackend`, implement `ImGuiRenderer`, add an `EGraphicsAPI` value and teach `GlfwWindow` to create its window and backend, and teach `Application` to pick the matching ImGui renderer.
 
 ## See Also
 
 - [[Layer System]]: the layer lifecycle.
 - [[Event System]]: event types, dispatching and the bus.
-- [[Concurrency and JobSystem]]: the thread pool.
+- [[Concurrency and TaskSystem]]: the thread pool.
 - [[Using ImGui and ImPlot]]: how the ImGui layer is set up.

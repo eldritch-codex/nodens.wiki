@@ -8,7 +8,7 @@ Two small programs in the Nodens repository, each the smallest complete applicat
 > | Example | The idea it shows | Read first |
 > |---|---|---|
 > | [`circularwave3d`](#circularwave3d) | **Drawing:** layer state plus ImPlot and ImPlot3D | [[Using ImGui and ImPlot]] |
-> | [`planetaryscan`](#planetaryscan) | **Concurrency:** jobs on workers, results back through the event bus | [[Concurrency and JobSystem]], [[Event System]] |
+> | [`planetaryscan`](#planetaryscan) | **Concurrency:** tasks on workers, results back through the event bus | [[Concurrency and TaskSystem]], [[Event System]] |
 >
 > Then [how to run them](#running-the-examples).
 
@@ -37,14 +37,14 @@ The application file is the template every example follows:
 class CircularWave3DApp : public Nodens::Application
 {
 public:
-    static inline const Nodens::FApplicationSpecification appSpecifications = {
+    static inline const Nodens::FApplicationConfig appConfig = {
         .Name = "[NodensApp Example] CircularWave3D",
         .WindowWidth = 800,
         .WindowHeight = 600,
         .EnableGUI = true,
     };
 
-    CircularWave3DApp() : Application(appSpecifications)
+    CircularWave3DApp() : Application(appConfig)
     {
         PushLayer(new CircularWave3DLayer());
     }
@@ -66,19 +66,19 @@ The plotting calls are shown and explained in [[Using ImGui and ImPlot]].
 
 ## planetaryscan
 
-**Demonstrates:** submitting jobs to the `JobSystem`, reporting results back through the `EventBus`, a mutex-protected data model, and live scatter and bar plots.
+**Demonstrates:** submitting tasks to the `TaskSystem`, reporting results back through the `EventBus`, a mutex-protected data model, and live scatter and bar plots.
 
-It opens an 800 by 600 window with two panels. **Deep Space Analytics** has two buttons, **Launch Single Probe** and **Launch Swarm (20 Probes)**, and a scatter plot of each finished scan's distance against atmosphere density. **Performance Monitor** shows a bar chart of how long each recent job took.
+It opens an 800 by 600 window with two panels. **Deep Space Analytics** has two buttons, **Launch Single Probe** and **Launch Swarm (20 Probes)**, and a scatter plot of each finished scan's distance against atmosphere density. **Performance Monitor** shows a bar chart of how long each recent task took.
 
 ### The event flow
 
 ```mermaid
 sequenceDiagram
   participant UI as Main thread (button)
-  participant JS as JobSystem worker
+  participant JS as TaskSystem worker
   participant EB as EventBus
   participant L as PlanetaryScanLayer
-  UI->>JS: Submit(scan job)
+  UI->>JS: Submit(scan task)
   Note over JS: sleeps 0.5 to 2.5 s,<br/>generates random data
   JS->>EB: QueueEvent(PlanetaryScanResultEvent)
   Note over EB: held until the next frame
@@ -88,22 +88,22 @@ sequenceDiagram
 
 1. **The event.** `PlanetaryScanResultEvent` is a plain struct holding an ID, a distance, an atmosphere density and a calculation time, plus the `Name` string every event needs. A `std::formatter` specialization next to it makes the event printable in log calls. See [[Event System]] for the rules events follow.
 2. **Subscribing.** In `OnAttach` the layer calls `Application::Get().GetEventBus().Subscribe<PlanetaryScanResultEvent>(...)` with a lambda that calls `AddResult`.
-3. **Launching a job.** A button press calls `LaunchScanJob`, which uses `Application::Get().GetJobSystem().Submit(...)` to run a lambda on a worker. The job sleeps for a random 0.5 to 2.5 seconds to imitate a slow computation, generates random scientific data, measures its own duration, and fills in an event.
-4. **Reporting back.** The job ends with `GetEventBus().QueueEvent<PlanetaryScanResultEvent>(e)`. `QueueEvent` is safe from a worker thread and only stores the event.
+3. **Launching a task.** A button press calls `LaunchScanJob`, which uses `Application::Get().GetTaskSystem().Submit(...)` to run a lambda on a worker. The task sleeps for a random 0.5 to 2.5 seconds to imitate a slow computation, generates random scientific data, measures its own duration, and fills in an event.
+4. **Reporting back.** The task ends with `GetEventBus().QueueEvent<PlanetaryScanResultEvent>(e)`. `QueueEvent` is safe from a worker thread and only stores the event.
 5. **Delivery.** At the start of the next frame, `Application::Run` calls `EventBus::Flush()`, which invokes the layer's subscriber **on the main thread**.
 6. **Storing the result.** `AddResult` takes the layer's mutex, appends the distance, density and latency, and trims the latency history to the last 100 entries so memory stays bounded.
 7. **Drawing.** `OnImGuiRender` locks the same mutex while it plots, so the lists cannot change mid-draw.
 
 ### Things to try
 
-- Press **Launch Swarm (20 Probes)**. With fewer idle workers than probes, the surplus jobs wait in the queue, and results arrive in waves as workers free up. Run a `Profiling` build (see [[Profiling with Tracy]]) and the **Job Queue Size** plot shows the backlog drain.
-- Watch the **Performance Monitor** bars: each bar is one job's duration, which is the random sleep, so the bars vary between about 0.5 and 2.5 seconds.
+- Press **Launch Swarm (20 Probes)**. With fewer idle workers than probes, the surplus tasks wait in the queue, and results arrive in waves as workers free up. Run a `Profiling` build (see [[Profiling with Tracy]]) and the **Job Queue Size** plot shows the backlog drain.
+- Watch the **Performance Monitor** bars: each bar is one task's duration, which is the random sleep, so the bars vary between about 0.5 and 2.5 seconds.
 
 ### Key Files
 
 - [`examples/planetaryscan/PlanetaryScanApp.cpp`](https://github.com/eldritch-codex/nodens/blob/main/examples/planetaryscan/PlanetaryScanApp.cpp): Application entry point
 - [`examples/planetaryscan/PlanetaryScanLayer.cppm`](https://github.com/eldritch-codex/nodens/blob/main/examples/planetaryscan/PlanetaryScanLayer.cppm): The event struct, its formatter and the layer interface
-- [`examples/planetaryscan/PlanetaryScanLayer.cpp`](https://github.com/eldritch-codex/nodens/blob/main/examples/planetaryscan/PlanetaryScanLayer.cpp): Subscribing, launching jobs, storing results and drawing
+- [`examples/planetaryscan/PlanetaryScanLayer.cpp`](https://github.com/eldritch-codex/nodens/blob/main/examples/planetaryscan/PlanetaryScanLayer.cpp): Subscribing, launching tasks, storing results and drawing
 
 ---
 

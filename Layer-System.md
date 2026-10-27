@@ -78,7 +78,7 @@ Multiply speeds by `ts` so motion takes the same time at any frame rate.
 ## Update, draw, input
 
 - **State changes go in `OnUpdate`, drawing in `OnImGuiRender`.** `OnImGuiRender` runs only when the GUI is enabled (`EnableGUI = true`), so logic placed there stops running without a GUI.
-- **Keep both cheap.** They run on the main thread every frame. Hand long work to the [[Concurrency and JobSystem]].
+- **Keep both cheap.** They run on the main thread every frame. Hand long work to the [[Concurrency and TaskSystem]].
 - **`OnInputEvent` is for things that happen once**: a key press, a resize, a close request. For state that is held, poll from `OnUpdate` with `Nodens::Input::IsKeyPressed(...)` or `Input::GetMousePosition()`. [[Event System]] shows how a layer consumes an event.
 
 ## Layers and overlays

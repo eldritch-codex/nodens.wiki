@@ -71,22 +71,22 @@ target_link_libraries(NodensApp PRIVATE Nodens::Nodens)
 
 The `GIT_TAG` pins one Nodens release, so every build gets the same framework version.
 
-The application subclasses `Nodens::Application` and describes itself with an `FApplicationSpecification`:
+The application subclasses `Nodens::Application` and describes itself with an `FApplicationConfig`:
 
 ```cpp
 import nodens;
 
 class MyApp : public Nodens::Application {
 public:
-  static inline const Nodens::FApplicationSpecification appSpecifications = {
+  static inline const Nodens::FApplicationConfig appConfig = {
       .Name = "My Nodens Application",
       .WindowWidth = 1280,
       .WindowHeight = 720,
       .EnableGUI = true,
       .ShouldImGuiBlockInputs = true,
-      .DefaultTheme = Nodens::EDefaultTheme::Dark};
+      .Theme = Nodens::ETheme::Dark};
 
-  MyApp() : Application(appSpecifications) {
+  MyApp() : Application(appConfig) {
     // Add layers here, e.g., PushLayer(new MyLayer());
   }
 };

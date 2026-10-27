@@ -157,14 +157,14 @@ import MyApp.FrameStatsLayer;
 class MyApp : public Nodens::Application
 {
 public:
-    static inline const Nodens::FApplicationSpecification appSpecifications = {
+    static inline const Nodens::FApplicationConfig appConfig = {
         .Name = "My Nodens Application",
         .WindowWidth = 1280,
         .WindowHeight = 720,
         .EnableGUI = true,
     };
 
-    MyApp() : Application(appSpecifications)
+    MyApp() : Application(appConfig)
     {
         PushLayer(new FrameStatsLayer());
     }
@@ -206,6 +206,6 @@ You should see:
 
 - Understand the callbacks and ordering: [[Layer System]].
 - Handle more input: [[Event System]].
-- Move work off the main thread with the [[Concurrency and JobSystem]].
+- Move work off the main thread with the [[Concurrency and TaskSystem]].
 - Send results between layers with the `EventBus`, as in the PlanetaryScan example ([[Examples Guide]]).
 - Draw plots with ImPlot ([[Using ImGui and ImPlot]]).

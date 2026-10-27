@@ -42,13 +42,13 @@ The client and the profiler must be the same Tracy version. The pinned version i
 2. Run your `Profiling` build. The client listens on port **8086** from program start.
 3. In the profiler, select the application from its client list, or enter the address and port.
 
-You should see a frame timeline that advances once per frame, a track for the main thread, one track per job worker (`Worker 0`, `Worker 1`, ...) and, with Vulkan, GPU zones. In a `Debug` or `Release` build nothing listens, so there is nothing to connect to.
+You should see a frame timeline that advances once per frame, a track for the main thread, one track per task worker (`Worker 0`, `Worker 1`, ...) and, with Vulkan, GPU zones. In a `Debug` or `Release` build nothing listens, so there is nothing to connect to.
 
 ## What Nodens measures for you
 
 - **Frame marks:** `FrameMark` at the end of `Application::Run()`.
-- **CPU zones:** the application's construction, teardown and main loop; `EventBus` dispatch and flush; the `ImGuiLayer` frame; and every `JobSystem` task.
-- **Plot and lock:** "Job Queue Size", and the job queue mutex for contention views.
+- **CPU zones:** the application's construction, teardown and main loop; `EventBus` dispatch and flush; the `ImGuiLayer` frame; and every `TaskSystem` task.
+- **Plot and lock:** "Job Queue Size", and the task queue mutex for contention views.
 - **Vulkan GPU timing:** the ImGui pass. Validation layers are `Debug`-only, so they never slow a `Profiling` capture.
 
 ## Your own zones
@@ -81,7 +81,7 @@ void MyLayer::OnUpdate(Nodens::TimeStep ts)
 }
 ```
 
-`ZoneScoped` takes the function's name, `ZoneScopedN("name")` a custom one, and `ZoneScopedNC("name", color)` adds a `0xRRGGBB` color; each times until the end of its scope. Zones nest and appear on the thread that ran them, so a zone inside a [[Concurrency and JobSystem]] task shows on that worker's track. Nodens already marks each frame, so you do not add `FrameMark`. In `Debug` and `Release` the macros expand to nothing, so leaving them in costs nothing.
+`ZoneScoped` takes the function's name, `ZoneScopedN("name")` a custom one, and `ZoneScopedNC("name", color)` adds a `0xRRGGBB` color; each times until the end of its scope. Zones nest and appear on the thread that ran them, so a zone inside a [[Concurrency and TaskSystem]] task shows on that worker's track. Nodens already marks each frame, so you do not add `FrameMark`. In `Debug` and `Release` the macros expand to nothing, so leaving them in costs nothing.
 
 ## Your own plots
 
@@ -102,13 +102,13 @@ Tracy's own documentation covers the interface. For a Nodens capture, start here
 |---|---|
 | **Frame timeline** (top) | One bar per frame. A tall bar is a slow frame; click it to zoom in. |
 | **Main thread track** | The nested `Application::Run` zones: event flush, layer updates, the ImGui frame, polling and presenting. The widest child of a slow frame is the bottleneck. |
-| **`Worker N` tracks** | Which jobs ran where and for how long. Gaps mean idle workers. |
-| **Job Queue Size plot** | A growing line means jobs are submitted faster than workers finish them. |
-| **Lock information** | Contention on the job queue mutex. |
+| **`Worker N` tracks** | Which tasks ran where and for how long. Gaps mean idle workers. |
+| **Job Queue Size plot** | A growing line means tasks are submitted faster than workers finish them. |
+| **Lock information** | Contention on the task queue mutex. |
 | **GPU zones** | How long the GPU spent on the ImGui pass, beside the CPU frame. |
 
 ## See Also
 
-- [[Concurrency and JobSystem]]: the thread pool you are profiling.
-- [[Examples Guide]]: `planetaryscan` submits many jobs, which makes the worker tracks and queue plot easy to see.
+- [[Concurrency and TaskSystem]]: the thread pool you are profiling.
+- [[Examples Guide]]: `planetaryscan` submits many tasks, which makes the worker tracks and queue plot easy to see.
 - [Tracy documentation](https://github.com/wolfpld/tracy)

@@ -112,7 +112,7 @@ void Flush();                                // the application calls this once 
 | `QueueEvent<T>(event)` | any thread | Copies the event into a buffer and returns at once. |
 | `Flush()` | main thread | Delivers everything queued since the last flush. |
 
-**Which to use.** `Dispatch` suits events produced and consumed on the main thread. `QueueEvent` suits events produced on a `JobSystem` worker that must be handled on the main thread, because `Flush` always runs there, once per frame before the layers update. A handler may safely call `Subscribe` or `Unsubscribe`.
+**Which to use.** `Dispatch` suits events produced and consumed on the main thread. `QueueEvent` suits events produced on a `TaskSystem` worker that must be handled on the main thread, because `Flush` always runs there, once per frame before the layers update. A handler may safely call `Subscribe` or `Unsubscribe`.
 
 ### Example: the PlanetaryScan app
 
@@ -126,7 +126,7 @@ void PlanetaryScanLayer::OnAttach()
 }
 ```
 
-A job running on a worker publishes its result:
+A task running on a worker publishes its result:
 
 ```cpp
 Nodens::Application::Get().GetEventBus().QueueEvent<PlanetaryScanResultEvent>(e);
@@ -136,7 +136,7 @@ and the next `Flush` calls `AddResult` on the main thread. Store the `Subscripti
 
 ```mermaid
 flowchart TD
-    A["Worker: job finishes"] --> B["QueueEvent(event)"]
+    A["Worker: task finishes"] --> B["QueueEvent(event)"]
     B -->|"copies bytes, returns"| C["buffer"]
     C -->|"next frame"| D["Flush() on main thread"]
     D --> E["PlanetaryScanLayer::AddResult(event)"]
@@ -175,5 +175,5 @@ The PlanetaryScan example defines a formatter with this shape and adds a latency
 ## See Also
 
 - [[Layer System]]: how input reaches layers.
-- [[Concurrency and JobSystem]]: the workers that feed `QueueEvent`.
+- [[Concurrency and TaskSystem]]: the workers that feed `QueueEvent`.
 - [[Examples Guide]]: the PlanetaryScan example in full.
