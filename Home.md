@@ -1,6 +1,6 @@
 # Nodens Wiki
 
-Nodens is a C++23 framework for interactive desktop applications. This wiki documents **Nodens 0.1.0**, the first release ([release notes](https://github.com/eldritch-codex/nodens/releases/tag/v0.1.0), [changelog](https://github.com/eldritch-codex/nodens/blob/main/CHANGELOG.md)). Nodens is experimental: while the major version is 0, a release that changes the API bumps the minor version. Linux is the only supported platform.
+Nodens is a C++23 framework for interactive desktop applications. This wiki documents **Nodens 0.1.1**, the current release ([release notes](https://github.com/eldritch-codex/nodens/releases/tag/v0.1.1), [changelog](https://github.com/eldritch-codex/nodens/blob/main/CHANGELOG.md)). Nodens is experimental: while the major version is 0, a release that changes the API bumps the minor version. Linux is the only supported platform.
 
 > [!NOTE]
 > **Mental model.** An `Application` is a stage manager. It owns the window, the job system and the event bus, and it runs the show one frame at a time. Your code is a set of **layers** that it calls in order: each frame, every layer updates, draws its UI and gets a chance to react to input. You write the layers; Nodens runs the loop.

@@ -229,9 +229,9 @@ GitHub Actions runs on every pull request into `main`, on every push to `main`, 
 
 - **Format.** `clang-format` from the image, checked only on the C++ files a change touches.
 - **Build.** `Debug`, `Release` and `Profiling` are each configured with Clang, checked for `ND_HAS_VULKAN`, and built.
-- **Release.** A `v*` tag builds the tag and publishes a GitHub Release with a source archive and generated notes.
+- **Release.** A `v*` tag builds the tag and publishes a GitHub Release with a source archive and the changelog section for that version as the notes.
 
-The workflow is [`.github/workflows/ci.yml`](https://github.com/eldritch-codex/nodens/blob/main/.github/workflows/ci.yml), and the branching and release model is in [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md). There is no test suite in 0.1.0, so CI proves that the framework builds in all three configurations and is formatted, not that it behaves correctly.
+The workflow is [`.github/workflows/ci.yml`](https://github.com/eldritch-codex/nodens/blob/main/.github/workflows/ci.yml), and the branching and release model is in [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md). There is no test suite in 0.1.1, so CI proves that the framework builds in all three configurations and is formatted, not that it behaves correctly.
 
 ## Generating API Documentation
 
