@@ -210,6 +210,28 @@ docker build --pull \
 
 Rebuild or reopen the project Dev Container after changing the image.
 
+### Zed outside the container
+
+The editor does not have to run inside the container. Zed can stay on the host while its tasks and debugger run in the container, through the [Dev Containers CLI](https://github.com/devcontainers/cli). The Nodens repository, the template and Nyar track their `.zed/tasks.json`, `.zed/debug.json` and `.zed/settings.json` for this. There is no script behind them: each task is a `devcontainer exec` command you can read.
+
+Install the CLI once, and restart Zed so it sees the new command:
+
+```shell
+npm install -g @devcontainers/cli
+```
+
+Then run the **Docker: Start** task once per session. It runs `devcontainer up`, which creates the container from the project's `devcontainer.json` or starts it again. The Config, Build and Run tasks use `devcontainer exec` with the same file:
+
+```shell
+devcontainer exec --workspace-folder . \
+    --config .devcontainer/nvidia/devcontainer.json \
+    cmake --build build -j4
+```
+
+Both GPU configurations mount the project at its host path (`workspaceMount` and `workspaceFolder`), so the `build` directory, `compile_commands.json` and debugger source paths are the same inside and outside the container. The tasks use the `nvidia` configuration. On Intel or AMD, replace `nvidia` with `dri` in the three `.zed` files.
+
+The debugger uses the CodeLLDB adapter inside the container. `.zed/settings.json` points Zed's `CodeLLDB` adapter at `devcontainer exec … /opt/codelldb/adapter/codelldb`, and Zed talks to it over stdio, so no port is published and several projects can be debugged at once. The adapter has to be in the image at `/opt/codelldb`.
+
 ## Building on a Native Linux Host
 
 The devcontainer is recommended because it defines the tested environment. A native Linux build can use the same CMake commands after installing equivalent packages.
@@ -262,6 +284,10 @@ rm -rf build
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ```
+
+### A Zed task says `devcontainer: command not found`
+
+The Zed tasks and the debugger run the `devcontainer` command from the Dev Containers CLI. Install it with `npm install -g @devcontainers/cli` and restart Zed, which keeps the `PATH` it started with. See [Zed outside the container](#zed-outside-the-container).
 
 ### Configuration cannot download dependencies
 

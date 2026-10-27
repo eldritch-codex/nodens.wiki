@@ -22,6 +22,8 @@ Install Docker and an editor with Dev Container support: [Zed](https://zed.dev/)
 
 Everything else comes in one published image, `ghcr.io/eldritch-codex/arch-dev:main`: the C++ toolchain, the X11 and Wayland development files that GLFW builds against, OpenGL and Vulkan tools and shader tooling. The template and the Nodens repository each ship two Dev Container configurations, `nvidia` and `dri` (Intel and AMD); your editor asks which to open. NVIDIA hosts need the NVIDIA Container Toolkit first. See [[Building and Toolchain]] for both.
 
+If you keep Zed on the host instead of reopening it in the container, install the Dev Containers CLI (`npm install -g @devcontainers/cli`). The tracked Zed tasks and debug scenarios use it to build, run and debug inside the container. See [[Building and Toolchain]].
+
 ## Start from the template
 
 On the [Nodens Application Template](https://github.com/eldritch-codex/template-nodens-app), select **Use this template** to create your repository, open it in your editor, and reopen it in the devcontainer. The template's README has the details.
