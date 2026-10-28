@@ -1,23 +1,13 @@
-**[[Home]]**
+**[Nodens](Home)**
 
-**Getting Started**
-* [[Getting Started]]
-* [Application Template](https://github.com/eldritch-codex/template-nodens-app)
+The documentation lives in the repository now.
 
-**Architecture**
-* [[Architecture Overview]]
-* [[Layer System]]
-* [[Event System]]
-* [[Concurrency and TaskSystem]]
-
-**Guides**
-* [[Building and Toolchain]]
-* [[Creating a Custom Layer]]
-* [[Using ImGui and ImPlot]]
-* [[Profiling with Tracy]]
-
-**Reference**
-* [[Examples Guide]]
+* [Guide index](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/README.md)
+* [Getting Started](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/getting-started.md)
+* [Architecture Overview](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/architecture-overview.md)
+* [Building and Toolchain](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/building-and-toolchain.md)
+* [Profiling with Tracy](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/profiling-with-tracy.md)
+* [Examples Guide](https://github.com/eldritch-codex/nodens/blob/main/docs/guide/examples-guide.md)
 
 ---
 [GitHub Repository](https://github.com/eldritch-codex/nodens) · [Releases](https://github.com/eldritch-codex/nodens/releases) · [Changelog](https://github.com/eldritch-codex/nodens/blob/main/CHANGELOG.md)
