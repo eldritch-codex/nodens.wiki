@@ -29,6 +29,14 @@ std::future<float> root = tasks.Submit(SlowSquareRoot, 2.0f);
 - A task that returns `void` gives a `std::future<void>`, still useful for "has it finished" checks and for carrying an exception.
 - Dropping the future is fine: unlike the future from `std::async`, it does not block when destroyed, and the task still runs.
 
+### Why not `std::bind`
+
+`Submit` builds the packaged task itself, from a lambda with an init capture and `std::invoke`, instead of handing the callable and its arguments to `std::bind`. Three consequences follow, and they are the reason for the choice.
+
+- **Value category survives.** `std::invoke` receives the callable and its arguments as rvalues, so an rvalue reaches a by-value parameter even when its type is move-only. `std::bind` stores a decayed copy of every argument and passes that copy back to the callable as an lvalue, so the same call needs a copy constructor.
+- **One copy, at submit time.** An lvalue argument is copied once, straight into the task. Through `std::bind` it would be copied into the bind object and then again on the call.
+- **One allocation fewer.** The queue holds `std::move_only_function<void()>`, and the packaged task moves straight into it. The packaged task still keeps its own shared state for the result, but the separate `std::shared_ptr<std::packaged_task>` and its control block are gone.
+
 ## Collecting by polling a future
 
 Keep the future as a member, check it without blocking, and take the result when it is ready:
