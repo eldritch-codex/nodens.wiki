@@ -110,7 +110,7 @@ Change the tag in `FetchContent_Declare` to a newer release from the [Nodens rel
 
 ## Working on the framework
 
-Clone the Nodens repository only when you want to change the framework itself. It uses the same development image as applications, so both share one compiler, desktop, Vulkan and shader environment. Changes to that image are made in the [Devcontainers repository](https://github.com/eldritch-codex/devcontainers) and can be tested locally. Nodens keeps a single trunk, `main`; see [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md).
+Clone the Nodens repository only when you want to change the framework itself. It uses the same development image as applications, so both share one compiler, desktop, Vulkan and shader environment. Changes to that image are made in the [Devcontainers repository](https://github.com/eldritch-codex/devcontainers) and can be tested locally. Nodens keeps a single trunk, `main`; see [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md). Before you push a change that touches C++ or the build, run `scripts/check.sh`; see "Checking a change before you push" in [[Building and Toolchain]].
 
 To develop an application and the framework together, replace `FetchContent` with a local checkout:
 

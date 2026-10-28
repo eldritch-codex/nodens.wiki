@@ -27,7 +27,7 @@ Nodens is a C++23 framework for interactive desktop applications. This wiki docu
 
 The wiki explains **how and why**: tutorials, architecture and design rationale. The Doxygen API reference documents **what**: every class, function and module. It is not hosted yet; build it locally with `cmake --build build --target nodens-docs`.
 
-The application template is a ready-made skeleton: [Nodens Application Template](https://github.com/eldritch-codex/template-nodens-app). To contribute, see [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md): `main` is the trunk, changes land through pull requests, and a release is a tag.
+The application template is a ready-made skeleton: [Nodens Application Template](https://github.com/eldritch-codex/template-nodens-app). To contribute, see [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md): `main` is the trunk, small changes are committed directly and risky ones land through pull requests, and a release is a tag.
 
 ## AI assistance
 

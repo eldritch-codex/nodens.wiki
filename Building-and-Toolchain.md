@@ -230,7 +230,7 @@ devcontainer exec --workspace-folder . \
 
 Both GPU configurations mount the project at its host path (`workspaceMount` and `workspaceFolder`), so the `build` directory, `compile_commands.json` and debugger source paths are the same inside and outside the container. The tasks use the `nvidia` configuration. On Intel or AMD, replace `nvidia` with `dri` in the three `.zed` files.
 
-The debugger uses the CodeLLDB adapter inside the container. `.zed/settings.json` points Zed's `CodeLLDB` adapter at `devcontainer exec … /opt/codelldb/adapter/codelldb`, and Zed talks to it over stdio, so no port is published and several projects can be debugged at once. The adapter has to be in the image at `/opt/codelldb`.
+The debugger uses the CodeLLDB adapter inside the container. `.zed/settings.json` points Zed's `CodeLLDB` adapter at `devcontainer exec … /opt/codelldb/adapter/codelldb`, and Zed talks to it over stdio, so no port is published and several projects can be debugged at once. The development image ships the adapter, pinned and checksum-verified, at `/opt/codelldb/adapter/codelldb`.
 
 ## Building on a Native Linux Host
 
@@ -253,7 +253,23 @@ GitHub Actions runs on every pull request into `main`, on every push to `main`, 
 - **Build.** `Debug`, `Release` and `Profiling` are each configured with Clang, checked for `ND_HAS_VULKAN`, and built.
 - **Release.** A `v*` tag builds the tag and publishes a GitHub Release with a source archive and the changelog section for that version as the notes.
 
-The workflow is [`.github/workflows/ci.yml`](https://github.com/eldritch-codex/nodens/blob/main/.github/workflows/ci.yml), and the branching and release model is in [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md). There is no test suite in 0.1.1, so CI proves that the framework builds in all three configurations and is formatted, not that it behaves correctly.
+The workflow is [`.github/workflows/ci.yml`](https://github.com/eldritch-codex/nodens/blob/main/.github/workflows/ci.yml), and the branching and release model is in [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md). There is no test suite yet, so CI proves that the framework builds in all three configurations and is formatted, not that it behaves correctly.
+
+### Checking a change before you push
+
+A small change is committed directly to `main`, so it gets no CI run until it has landed. Before a direct commit that touches C++ or the build, run `scripts/check.sh` in the dev container. It runs the same format check on the changed C++ files, then configures and builds Debug in `build/check`, so your own build directory is left alone:
+
+```shell
+bash scripts/check.sh
+```
+
+From Zed on the host, run it through the Dev Containers CLI:
+
+```shell
+devcontainer exec --workspace-folder . --config .devcontainer/nvidia/devcontainer.json bash scripts/check.sh
+```
+
+Which changes go straight to `main` and which need a pull request is in [Branching and releases](https://github.com/eldritch-codex/nodens/blob/main/docs/BRANCHING.md#which-route).
 
 ## Generating API Documentation
 
