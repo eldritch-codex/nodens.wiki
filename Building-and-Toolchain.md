@@ -72,7 +72,7 @@ The project defines the following build types and options:
 | `ND_ENABLE_OPENGL` | `ON` | Builds the OpenGL backend. |
 | `ND_ENABLE_VULKAN` | `ON` | Builds the Vulkan backend when Vulkan is available. |
 | `ND_BUILD_EXAMPLES` | `ON` when Nodens is top-level; `OFF` when consumed through `FetchContent` or `add_subdirectory` | Controls whether the example applications are added. |
-| `ND_BUILD_TRACY_PROFILER` | `OFF` | Builds the Tracy Profiler GUI from the fetched Tracy source as the `tracy-profiler` target. |
+| `ND_ADD_TRACY_PROFILER_TARGET` | `ON` | Adds the Tracy Profiler GUI from the fetched Tracy source as the `tracy-profiler` target. The target is excluded from the default build, so it is built only when requested. |
 
 For a Release build:
 

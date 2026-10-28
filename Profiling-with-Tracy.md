@@ -24,11 +24,10 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Profiling
 cmake --build build
 ```
 
-To build the profiler GUI from the fetched Tracy source, also pass `-DND_BUILD_TRACY_PROFILER=ON` and build the `tracy-profiler` target:
+To build the profiler GUI from the fetched Tracy source, the `tracy-profiler` target is available unless `-DND_ADD_TRACY_PROFILER_TARGET=OFF` was passed. It is excluded from the default build, so build it by name:
 
 ```shell
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Profiling \
-    -DND_BUILD_TRACY_PROFILER=ON
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Profiling
 cmake --build build --target tracy-profiler
 ```
 
