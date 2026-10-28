@@ -25,7 +25,7 @@ std::future<int> answer = tasks.Submit([] { return 6 * 7; });
 std::future<float> root = tasks.Submit(SlowSquareRoot, 2.0f);
 ```
 
-- Arguments are bound **by value** at submit time, so a task never reads a caller's variable that has gone out of scope.
+- Arguments are captured **by value** at submit time, so a task never reads a caller's variable that has gone out of scope: an lvalue is copied, an rvalue is moved. The callable is moved in the same way, so a lambda holding a `std::unique_ptr` is accepted.
 - A task that returns `void` gives a `std::future<void>`, still useful for "has it finished" checks and for carrying an exception.
 - Dropping the future is fine: unlike the future from `std::async`, it does not block when destroyed, and the task still runs.
 
